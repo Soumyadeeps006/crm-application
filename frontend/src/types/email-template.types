@@ -1,0 +1,66 @@
+// Email Template Types
+
+export interface EmailTemplate {
+  id: string;
+  name: string;
+  subject: string;
+  body: string;
+  category: 'follow-up' | 'introduction' | 'proposal' | 'thank-you' | 'reminder' | 'newsletter' | 'other';
+  description?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateEmailTemplateData {
+  name: string;
+  subject: string;
+  body: string;
+  category: 'follow-up' | 'introduction' | 'proposal' | 'thank-you' | 'reminder' | 'newsletter' | 'other';
+  description?: string;
+}
+
+export interface UpdateEmailTemplateData {
+  name?: string;
+  subject?: string;
+  body?: string;
+  category?: 'follow-up' | 'introduction' | 'proposal' | 'thank-you' | 'reminder' | 'newsletter' | 'other';
+  description?: string;
+}
+
+export interface SendEmailData {
+  templateId: string;
+  recipients: string[];
+  variables?: Record<string, any>;
+}
+
+export interface TemplateVariable {
+  key: string;
+  description: string;
+  example?: string;
+}
+
+export interface TemplateCategory {
+  value: string;
+  label: string;
+  description?: string;
+}
+
+// Pagination types (if not already in common.types.ts)
+export interface PaginationParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
