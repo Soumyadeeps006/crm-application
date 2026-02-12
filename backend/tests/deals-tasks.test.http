@@ -1,0 +1,327 @@
+### CRM API - Deals & Tasks Testing
+### Day 4 - Complete CRUD Operations
+### Date: February 5, 2026
+
+### ========================================
+### SETUP - Login First to Get Token
+### ========================================
+
+### 1. LOGIN (Save the token from response)
+POST http://localhost:5000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### NOTE: Replace YOUR_TOKEN in all requests below
+
+### ========================================
+### DEAL CRUD OPERATIONS
+### ========================================
+
+### 2. Create Deal - Basic
+POST http://localhost:5000/api/v1/deals
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Enterprise Software License",
+  "description": "Annual software license for 100 users",
+  "value": 50000,
+  "stage": "qualification",
+  "probability": 25,
+  "expectedCloseDate": "2026-03-15T00:00:00Z",
+  "source": "inbound"
+}
+
+### 3. Create Deal - With Contact and Company
+POST http://localhost:5000/api/v1/deals
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Cloud Migration Project",
+  "description": "Complete cloud infrastructure migration",
+  "value": 150000,
+  "stage": "proposal",
+  "probability": 50,
+  "expectedCloseDate": "2026-04-01T00:00:00Z",
+  "contactId": "CONTACT_ID_FROM_DAY3",
+  "companyId": "COMPANY_ID_FROM_DAY3",
+  "source": "referral"
+}
+
+### 4. Get All Deals
+GET http://localhost:5000/api/v1/deals
+Authorization: Bearer YOUR_TOKEN
+
+### 5. Get Deals with Pagination
+GET http://localhost:5000/api/v1/deals?page=1&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### 6. Search Deals
+GET http://localhost:5000/api/v1/deals?search=enterprise
+Authorization: Bearer YOUR_TOKEN
+
+### 7. Filter Deals by Stage
+GET http://localhost:5000/api/v1/deals?stage=proposal
+Authorization: Bearer YOUR_TOKEN
+
+### 8. Filter Deals by Value Range
+GET http://localhost:5000/api/v1/deals?minValue=50000&maxValue=200000
+Authorization: Bearer YOUR_TOKEN
+
+### 9. Get Deal by ID (replace DEAL_ID)
+GET http://localhost:5000/api/v1/deals/DEAL_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 10. Update Deal - Change Stage
+PUT http://localhost:5000/api/v1/deals/DEAL_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "stage": "negotiation",
+  "probability": 75
+}
+
+### 11. Update Deal - Close as Won
+PUT http://localhost:5000/api/v1/deals/DEAL_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "stage": "closed-won",
+  "probability": 100
+}
+
+### 12. Get Deal Statistics
+GET http://localhost:5000/api/v1/deals/stats
+Authorization: Bearer YOUR_TOKEN
+
+### 13. Get Deals by Pipeline
+GET http://localhost:5000/api/v1/deals/pipeline
+Authorization: Bearer YOUR_TOKEN
+
+### 14. Delete Deal (replace DEAL_ID)
+DELETE http://localhost:5000/api/v1/deals/DEAL_ID
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### TASK CRUD OPERATIONS
+### ========================================
+
+### 15. Create Task - Basic
+POST http://localhost:5000/api/v1/tasks
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Follow up call with client",
+  "description": "Discuss proposal details",
+  "status": "pending",
+  "priority": "high",
+  "dueDate": "2026-02-10T14:00:00Z"
+}
+
+### 16. Create Task - Linked to Deal
+POST http://localhost:5000/api/v1/tasks
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Prepare contract documents",
+  "description": "Draft and review contract for Enterprise deal",
+  "status": "in-progress",
+  "priority": "urgent",
+  "dueDate": "2026-02-08T17:00:00Z",
+  "dealId": "DEAL_ID_FROM_STEP_2"
+}
+
+### 17. Create Task - Linked to Contact and Company
+POST http://localhost:5000/api/v1/tasks
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Send product demo invitation",
+  "status": "pending",
+  "priority": "medium",
+  "dueDate": "2026-02-07T10:00:00Z",
+  "contactId": "CONTACT_ID",
+  "companyId": "COMPANY_ID"
+}
+
+### 18. Get All Tasks
+GET http://localhost:5000/api/v1/tasks
+Authorization: Bearer YOUR_TOKEN
+
+### 19. Get Tasks with Pagination
+GET http://localhost:5000/api/v1/tasks?page=1&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### 20. Search Tasks
+GET http://localhost:5000/api/v1/tasks?search=follow
+Authorization: Bearer YOUR_TOKEN
+
+### 21. Filter Tasks by Status
+GET http://localhost:5000/api/v1/tasks?status=pending
+Authorization: Bearer YOUR_TOKEN
+
+### 22. Filter Tasks by Priority
+GET http://localhost:5000/api/v1/tasks?priority=urgent
+Authorization: Bearer YOUR_TOKEN
+
+### 23. Get Overdue Tasks
+GET http://localhost:5000/api/v1/tasks?overdue=true
+Authorization: Bearer YOUR_TOKEN
+
+### 24. Filter Tasks by Deal
+GET http://localhost:5000/api/v1/tasks?dealId=DEAL_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 25. Get Task by ID (replace TASK_ID)
+GET http://localhost:5000/api/v1/tasks/TASK_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 26. Update Task - Change Status
+PUT http://localhost:5000/api/v1/tasks/TASK_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "status": "in-progress"
+}
+
+### 27. Update Task - Complete Task
+PUT http://localhost:5000/api/v1/tasks/TASK_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "status": "completed"
+}
+
+### 28. Update Task - Change Priority
+PUT http://localhost:5000/api/v1/tasks/TASK_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "priority": "high",
+  "dueDate": "2026-02-06T15:00:00Z"
+}
+
+### 29. Get Task Statistics
+GET http://localhost:5000/api/v1/tasks/stats
+Authorization: Bearer YOUR_TOKEN
+
+### 30. Delete Task (replace TASK_ID)
+DELETE http://localhost:5000/api/v1/tasks/TASK_ID
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### INTEGRATED WORKFLOW TESTS
+### ========================================
+
+### 31. Create Complete Sales Workflow
+# Step 1: Create a company
+POST http://localhost:5000/api/v1/companies
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "name": "Acme Corporation",
+  "industry": "Technology",
+  "status": "prospect"
+}
+
+# Step 2: Create a contact at that company
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@acme.com",
+  "jobTitle": "VP of Sales",
+  "companyId": "COMPANY_ID_FROM_STEP_31",
+  "status": "prospect"
+}
+
+# Step 3: Create a deal
+POST http://localhost:5000/api/v1/deals
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Acme CRM Implementation",
+  "value": 75000,
+  "stage": "qualification",
+  "probability": 30,
+  "contactId": "CONTACT_ID_FROM_STEP_32",
+  "companyId": "COMPANY_ID_FROM_STEP_31"
+}
+
+# Step 4: Create tasks for the deal
+POST http://localhost:5000/api/v1/tasks
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Initial discovery call",
+  "priority": "high",
+  "status": "pending",
+  "dealId": "DEAL_ID_FROM_STEP_33",
+  "contactId": "CONTACT_ID_FROM_STEP_32",
+  "dueDate": "2026-02-07T10:00:00Z"
+}
+
+### ========================================
+### ERROR HANDLING TESTS
+### ========================================
+
+### 32. Test - Create Deal Without Required Fields
+POST http://localhost:5000/api/v1/deals
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "description": "Missing title and value"
+}
+
+### 33. Test - Invalid Deal Stage
+POST http://localhost:5000/api/v1/deals
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Test Deal",
+  "value": 10000,
+  "stage": "invalid-stage"
+}
+
+### 34. Test - Invalid Task Priority
+POST http://localhost:5000/api/v1/tasks
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "title": "Test Task",
+  "priority": "super-urgent"
+}
+
+### 35. Test - Get Non-existent Deal
+GET http://localhost:5000/api/v1/deals/00000000-0000-0000-0000-000000000000
+Authorization: Bearer YOUR_TOKEN
+
+### 36. Test - Get Non-existent Task
+GET http://localhost:5000/api/v1/tasks/00000000-0000-0000-0000-000000000000
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### END OF TESTS
+### ========================================

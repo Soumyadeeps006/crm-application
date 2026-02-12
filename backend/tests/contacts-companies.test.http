@@ -1,0 +1,406 @@
+### CRM API - Contacts & Companies Testing
+### Day 3 - Complete CRUD Operations
+### Date: February 4, 2026
+
+### ========================================
+### SETUP - Login First to Get Token
+### ========================================
+
+### 1. LOGIN (Save the token from response)
+POST http://localhost:5000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### NOTE: Replace YOUR_TOKEN in all requests below with the actual token from login response
+
+### ========================================
+### CONTACT CRUD OPERATIONS
+### ========================================
+
+### 2. Create Contact - Basic
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "jane.smith@example.com",
+  "phone": "+1234567890",
+  "jobTitle": "Marketing Manager",
+  "department": "Marketing",
+  "status": "lead",
+  "source": "website",
+  "city": "New York",
+  "country": "USA",
+  "tags": ["vip", "hot-lead"]
+}
+
+### 3. Create Contact - Minimal
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "John",
+  "lastName": "Doe"
+}
+
+### 4. Create Contact - With All Fields
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "Alice",
+  "lastName": "Johnson",
+  "email": "alice.johnson@techcorp.com",
+  "phone": "+1987654321",
+  "jobTitle": "CEO",
+  "department": "Executive",
+  "linkedin": "https://linkedin.com/in/alicejohnson",
+  "twitter": "@alicejohnson",
+  "address": "123 Tech Street",
+  "city": "San Francisco",
+  "state": "CA",
+  "zipCode": "94105",
+  "country": "USA",
+  "status": "customer",
+  "source": "referral",
+  "tags": ["executive", "decision-maker"]
+}
+
+### 5. Get All Contacts (Default Pagination)
+GET http://localhost:5000/api/v1/contacts
+Authorization: Bearer YOUR_TOKEN
+
+### 6. Get Contacts - Page 1 with 5 items per page
+GET http://localhost:5000/api/v1/contacts?page=1&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### 7. Get Contacts - Page 2
+GET http://localhost:5000/api/v1/contacts?page=2&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### 8. Search Contacts by Name
+GET http://localhost:5000/api/v1/contacts?search=jane
+Authorization: Bearer YOUR_TOKEN
+
+### 9. Search Contacts by Email
+GET http://localhost:5000/api/v1/contacts?search=alice
+Authorization: Bearer YOUR_TOKEN
+
+### 10. Filter Contacts by Status - Leads
+GET http://localhost:5000/api/v1/contacts?status=lead
+Authorization: Bearer YOUR_TOKEN
+
+### 11. Filter Contacts by Status - Customers
+GET http://localhost:5000/api/v1/contacts?status=customer
+Authorization: Bearer YOUR_TOKEN
+
+### 12. Combined Filters - Search + Status
+GET http://localhost:5000/api/v1/contacts?search=john&status=lead
+Authorization: Bearer YOUR_TOKEN
+
+### 13. Get Contact by ID (Replace CONTACT_ID)
+GET http://localhost:5000/api/v1/contacts/CONTACT_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 14. Update Contact - Change Status
+PUT http://localhost:5000/api/v1/contacts/CONTACT_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "status": "customer"
+}
+
+### 15. Update Contact - Update Multiple Fields
+PUT http://localhost:5000/api/v1/contacts/CONTACT_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "jobTitle": "Senior Marketing Manager",
+  "department": "Marketing & Sales",
+  "city": "Los Angeles",
+  "tags": ["vip", "converted", "high-value"]
+}
+
+### 16. Get Contact Statistics
+GET http://localhost:5000/api/v1/contacts/stats
+Authorization: Bearer YOUR_TOKEN
+
+### 17. Delete Contact (Replace CONTACT_ID)
+DELETE http://localhost:5000/api/v1/contacts/CONTACT_ID
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### COMPANY CRUD OPERATIONS
+### ========================================
+
+### 18. Create Company - Basic
+POST http://localhost:5000/api/v1/companies
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "name": "TechCorp Inc",
+  "industry": "Technology",
+  "companySize": "51-200",
+  "website": "https://techcorp.example.com",
+  "phone": "+1987654321",
+  "city": "San Francisco",
+  "state": "CA",
+  "country": "USA",
+  "status": "prospect",
+  "annualRevenue": 5000000
+}
+
+### 19. Create Company - Minimal
+POST http://localhost:5000/api/v1/companies
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "name": "Startup Co"
+}
+
+### 20. Create Company - Enterprise
+POST http://localhost:5000/api/v1/companies
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "name": "Global Industries Ltd",
+  "industry": "Manufacturing",
+  "companySize": "501+",
+  "website": "https://globalindustries.com",
+  "phone": "+1555123456",
+  "linkedin": "https://linkedin.com/company/global-industries",
+  "twitter": "@globalindustries",
+  "address": "500 Industrial Blvd",
+  "city": "Chicago",
+  "state": "IL",
+  "zipCode": "60601",
+  "country": "USA",
+  "annualRevenue": 50000000,
+  "status": "customer"
+}
+
+### 21. Get All Companies (Default Pagination)
+GET http://localhost:5000/api/v1/companies
+Authorization: Bearer YOUR_TOKEN
+
+### 22. Get Companies - Page 1 with 5 items
+GET http://localhost:5000/api/v1/companies?page=1&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### 23. Search Companies by Name
+GET http://localhost:5000/api/v1/companies?search=tech
+Authorization: Bearer YOUR_TOKEN
+
+### 24. Filter Companies by Industry
+GET http://localhost:5000/api/v1/companies?industry=Technology
+Authorization: Bearer YOUR_TOKEN
+
+### 25. Filter Companies by Status - Prospects
+GET http://localhost:5000/api/v1/companies?status=prospect
+Authorization: Bearer YOUR_TOKEN
+
+### 26. Filter Companies by Status - Customers
+GET http://localhost:5000/api/v1/companies?status=customer
+Authorization: Bearer YOUR_TOKEN
+
+### 27. Combined Filters - Search + Status
+GET http://localhost:5000/api/v1/companies?search=global&status=customer
+Authorization: Bearer YOUR_TOKEN
+
+### 28. Get Company by ID (Replace COMPANY_ID)
+GET http://localhost:5000/api/v1/companies/COMPANY_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 29. Update Company - Change Status
+PUT http://localhost:5000/api/v1/companies/COMPANY_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "status": "customer"
+}
+
+### 30. Update Company - Update Revenue
+PUT http://localhost:5000/api/v1/companies/COMPANY_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "annualRevenue": 7500000,
+  "companySize": "201-500"
+}
+
+### 31. Get Company Statistics
+GET http://localhost:5000/api/v1/companies/stats
+Authorization: Bearer YOUR_TOKEN
+
+### 32. Delete Company (Replace COMPANY_ID)
+DELETE http://localhost:5000/api/v1/companies/COMPANY_ID
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### CONTACT-COMPANY RELATIONSHIP TESTS
+### ========================================
+
+### 33. Create Contact with Company Link
+### First create a company and save its ID, then use it here
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "Bob",
+  "lastName": "Wilson",
+  "email": "bob.wilson@techcorp.com",
+  "jobTitle": "CTO",
+  "department": "Technology",
+  "companyId": "COMPANY_ID_FROM_STEP_18",
+  "status": "customer",
+  "phone": "+1234567891"
+}
+
+### 34. Get Company with Its Contacts (Replace COMPANY_ID)
+### This should show all contacts linked to this company
+GET http://localhost:5000/api/v1/companies/COMPANY_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 35. Get Contact with Company Info (Replace CONTACT_ID)
+### This should show the contact with company details
+GET http://localhost:5000/api/v1/contacts/CONTACT_ID
+Authorization: Bearer YOUR_TOKEN
+
+### 36. Update Contact - Link to Different Company
+PUT http://localhost:5000/api/v1/contacts/CONTACT_ID
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "companyId": "NEW_COMPANY_ID"
+}
+
+### 37. Filter Contacts by Company
+GET http://localhost:5000/api/v1/contacts?companyId=COMPANY_ID
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### ERROR HANDLING TESTS
+### ========================================
+
+### 38. Test - Create Contact Without Required Fields (Should Fail)
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "email": "test@example.com"
+}
+
+### 39. Test - Invalid Email Format (Should Fail)
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "invalid-email"
+}
+
+### 40. Test - Invalid Status Value (Should Fail)
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "status": "invalid-status"
+}
+
+### 41. Test - Get Non-existent Contact (Should Return 404)
+GET http://localhost:5000/api/v1/contacts/00000000-0000-0000-0000-000000000000
+Authorization: Bearer YOUR_TOKEN
+
+### 42. Test - Update Non-existent Contact (Should Fail)
+PUT http://localhost:5000/api/v1/contacts/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "status": "customer"
+}
+
+### 43. Test - No Authentication Token (Should Return 401)
+GET http://localhost:5000/api/v1/contacts
+
+### 44. Test - Invalid Token (Should Return 401)
+GET http://localhost:5000/api/v1/contacts
+Authorization: Bearer invalid_token_here
+
+### ========================================
+### PAGINATION & LIMITS TESTS
+### ========================================
+
+### 45. Test Large Limit
+GET http://localhost:5000/api/v1/contacts?limit=50
+Authorization: Bearer YOUR_TOKEN
+
+### 46. Test Different Page Sizes
+GET http://localhost:5000/api/v1/contacts?page=1&limit=2
+Authorization: Bearer YOUR_TOKEN
+
+### 47. Test Last Page (adjust page number based on your data)
+GET http://localhost:5000/api/v1/contacts?page=10&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### ========================================
+### BULK DATA TESTS
+### ========================================
+
+### 48. Create Multiple Contacts for Testing
+### Run this multiple times with different data
+POST http://localhost:5000/api/v1/contacts
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "firstName": "Test{{$randomInt}}",
+  "lastName": "Contact{{$randomInt}}",
+  "email": "test{{$randomInt}}@example.com",
+  "status": "lead"
+}
+
+### 49. Create Multiple Companies for Testing
+POST http://localhost:5000/api/v1/companies
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "name": "Test Company {{$randomInt}}",
+  "industry": "Technology",
+  "status": "prospect"
+}
+
+### ========================================
+### END OF TESTS
+### ========================================
+
+### Summary:
+### - 49 test cases covering all CRUD operations
+### - Pagination and filtering tests
+### - Relationship tests
+### - Error handling tests
+### - Authentication tests

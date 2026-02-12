@@ -1,0 +1,328 @@
+### Day 6 API Tests - Analytics, Email Templates, and Search
+### Base URL
+@baseUrl = http://localhost:3000/api/v1
+@authToken = your-jwt-token-here
+
+###############################################################################
+# ANALYTICS ENDPOINTS (7 endpoints)
+###############################################################################
+
+### 1. Get Dashboard Statistics
+GET {{baseUrl}}/analytics/dashboard?period=month
+Authorization: Bearer {{authToken}}
+
+### 2. Get Dashboard Statistics - Week Period
+GET {{baseUrl}}/analytics/dashboard?period=week
+Authorization: Bearer {{authToken}}
+
+### 3. Get Revenue Trends
+GET {{baseUrl}}/analytics/revenue-trends?groupBy=month
+Authorization: Bearer {{authToken}}
+
+### 4. Get Revenue Trends with Date Range
+GET {{baseUrl}}/analytics/revenue-trends?startDate=2025-01-01T00:00:00Z&endDate=2026-02-07T23:59:59Z&groupBy=week
+Authorization: Bearer {{authToken}}
+
+### 5. Get Pipeline Analytics
+GET {{baseUrl}}/analytics/pipeline
+Authorization: Bearer {{authToken}}
+
+### 6. Get Deal Funnel
+GET {{baseUrl}}/analytics/funnel
+Authorization: Bearer {{authToken}}
+
+### 7. Get User Performance
+GET {{baseUrl}}/analytics/performance
+Authorization: Bearer {{authToken}}
+
+### 8. Get User Performance with Date Range
+GET {{baseUrl}}/analytics/performance?startDate=2025-01-01T00:00:00Z&endDate=2026-02-07T23:59:59Z
+Authorization: Bearer {{authToken}}
+
+### 9. Get Top Contacts
+GET {{baseUrl}}/analytics/top-contacts?limit=10
+Authorization: Bearer {{authToken}}
+
+### 10. Get Activity Insights
+GET {{baseUrl}}/analytics/activity-insights?days=30
+Authorization: Bearer {{authToken}}
+
+###############################################################################
+# EMAIL TEMPLATE ENDPOINTS (8 endpoints)
+###############################################################################
+
+### 11. Create Email Template
+POST {{baseUrl}}/email-templates
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Welcome Email",
+  "subject": "Welcome to {{companyName}}, {{firstName}}!",
+  "body": "<h1>Welcome {{firstName}} {{lastName}}!</h1><p>We're excited to have you at {{companyName}}.</p>",
+  "category": "welcome",
+  "isActive": true,
+  "variables": {
+    "firstName": "Contact's first name",
+    "lastName": "Contact's last name",
+    "companyName": "Company name"
+  }
+}
+
+### 12. Create Follow-up Email Template
+POST {{baseUrl}}/email-templates
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Follow-up Template",
+  "subject": "Following up on our conversation",
+  "body": "<p>Hi {{firstName}},</p><p>I wanted to follow up on our recent discussion about {{topic}}.</p><p>Looking forward to hearing from you.</p>",
+  "category": "follow-up",
+  "variables": {
+    "firstName": "Contact's first name",
+    "topic": "Discussion topic"
+  }
+}
+
+### 13. Get All Email Templates
+GET {{baseUrl}}/email-templates?page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### 14. Get Templates by Category
+GET {{baseUrl}}/email-templates?category=welcome&isActive=true
+Authorization: Bearer {{authToken}}
+
+### 15. Search Email Templates
+GET {{baseUrl}}/email-templates?search=welcome
+Authorization: Bearer {{authToken}}
+
+### 16. Get Email Template by ID
+@templateId = template-uuid-here
+GET {{baseUrl}}/email-templates/{{templateId}}
+Authorization: Bearer {{authToken}}
+
+### 17. Update Email Template
+PUT {{baseUrl}}/email-templates/{{templateId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Updated Welcome Email",
+  "subject": "Welcome to our platform, {{firstName}}!",
+  "isActive": true
+}
+
+### 18. Get Template Categories
+GET {{baseUrl}}/email-templates/categories
+Authorization: Bearer {{authToken}}
+
+### 19. Render Email Template
+POST {{baseUrl}}/email-templates/{{templateId}}/render
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "variables": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "companyName": "Acme Corp",
+    "topic": "CRM implementation"
+  }
+}
+
+### 20. Send Email Using Template
+POST {{baseUrl}}/email-templates/send
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "templateId": "{{templateId}}",
+  "to": "john.doe@example.com",
+  "variables": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "companyName": "Acme Corp"
+  },
+  "contactId": "contact-uuid-here"
+}
+
+### 21. Delete Email Template
+DELETE {{baseUrl}}/email-templates/{{templateId}}
+Authorization: Bearer {{authToken}}
+
+###############################################################################
+# SEARCH ENDPOINTS (3 endpoints)
+###############################################################################
+
+### 22. Global Search - All Entities
+GET {{baseUrl}}/search?query=acme&limit=10
+Authorization: Bearer {{authToken}}
+
+### 23. Global Search - Specific Entities
+GET {{baseUrl}}/search?query=john&entities=["contact","company"]&limit=5
+Authorization: Bearer {{authToken}}
+
+### 24. Global Search - Contacts Only
+GET {{baseUrl}}/search?query=doe&entities=["contact"]
+Authorization: Bearer {{authToken}}
+
+### 25. Advanced Search - Contacts
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "contact",
+  "query": "john",
+  "filters": {
+    "status": "active",
+    "source": "website"
+  },
+  "sortBy": "createdAt",
+  "sortOrder": "desc",
+  "page": 1,
+  "limit": 20
+}
+
+### 26. Advanced Search - Companies
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "company",
+  "query": "tech",
+  "filters": {
+    "industry": "Technology",
+    "status": "active"
+  },
+  "sortBy": "name",
+  "sortOrder": "asc",
+  "page": 1,
+  "limit": 20
+}
+
+### 27. Advanced Search - Deals
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "deal",
+  "filters": {
+    "stage": "negotiation",
+    "minValue": 10000,
+    "maxValue": 100000
+  },
+  "sortBy": "value",
+  "sortOrder": "desc",
+  "page": 1,
+  "limit": 20
+}
+
+### 28. Advanced Search - Tasks
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "task",
+  "filters": {
+    "status": "pending",
+    "priority": "high"
+  },
+  "sortBy": "dueDate",
+  "sortOrder": "asc",
+  "page": 1,
+  "limit": 20
+}
+
+### 29. Advanced Search - Notes
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "note",
+  "query": "meeting",
+  "sortBy": "createdAt",
+  "sortOrder": "desc",
+  "page": 1,
+  "limit": 20
+}
+
+### 30. Get Search Suggestions
+GET {{baseUrl}}/search/suggestions?query=jo&limit=5
+Authorization: Bearer {{authToken}}
+
+### 31. Get Search Suggestions - Longer Query
+GET {{baseUrl}}/search/suggestions?query=acme&limit=10
+Authorization: Bearer {{authToken}}
+
+###############################################################################
+# EDGE CASES & ERROR HANDLING
+###############################################################################
+
+### 32. Empty Search Query (Should Fail)
+GET {{baseUrl}}/search?query=
+Authorization: Bearer {{authToken}}
+
+### 33. Invalid Entity Type in Advanced Search (Should Fail)
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "invalid_entity"
+}
+
+### 34. Short Search Suggestion Query
+GET {{baseUrl}}/search/suggestions?query=a
+Authorization: Bearer {{authToken}}
+
+### 35. Invalid Template ID (Should Fail)
+GET {{baseUrl}}/email-templates/invalid-uuid
+Authorization: Bearer {{authToken}}
+
+### 36. Invalid Email in Send Template (Should Fail)
+POST {{baseUrl}}/email-templates/send
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "templateId": "{{templateId}}",
+  "to": "not-an-email",
+  "variables": {}
+}
+
+###############################################################################
+# PERFORMANCE & PAGINATION TESTS
+###############################################################################
+
+### 37. Large Page Request
+GET {{baseUrl}}/email-templates?page=1&limit=50
+Authorization: Bearer {{authToken}}
+
+### 38. Advanced Search with Pagination
+POST {{baseUrl}}/search/advanced
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "entityType": "contact",
+  "page": 2,
+  "limit": 25
+}
+
+### 39. Revenue Trends - Daily Grouping
+GET {{baseUrl}}/analytics/revenue-trends?groupBy=day&startDate=2026-01-01T00:00:00Z&endDate=2026-02-07T23:59:59Z
+Authorization: Bearer {{authToken}}
+
+### 40. Revenue Trends - Quarterly Grouping
+GET {{baseUrl}}/analytics/revenue-trends?groupBy=quarter
+Authorization: Bearer {{authToken}}
+
+###
+### END OF TESTS
+###

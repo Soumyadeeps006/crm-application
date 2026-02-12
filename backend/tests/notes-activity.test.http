@@ -1,0 +1,219 @@
+###
+# CRM API - Notes & Activities Testing
+# Day 5 - Notes System and Activity Feed
+# Date: February 6, 2026
+###
+
+########################################
+# SETUP - Login First to Get Token
+########################################
+
+### 1. LOGIN (Save the token from response)
+POST http://localhost:5000/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+# NOTE: Replace YOUR_TOKEN in all requests below
+
+########################################
+# NOTE CRUD OPERATIONS
+########################################
+
+### 2. Create Note - For Contact
+POST http://localhost:5000/api/v1/notes
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "Had a great call with John. He's interested in our enterprise plan.",
+  "contactId": "CONTACT_ID_HERE"
+}
+
+### 3. Create Note - For Company
+POST http://localhost:5000/api/v1/notes
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "Acme Corp requested a product demo for next week.",
+  "companyId": "COMPANY_ID_HERE"
+}
+
+### 4. Create Note - For Deal
+POST http://localhost:5000/api/v1/notes
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "Deal is progressing well. Moving to negotiation stage next week.",
+  "dealId": "DEAL_ID_HERE"
+}
+
+### 5. Get All Notes
+GET http://localhost:5000/api/v1/notes
+Authorization: Bearer YOUR_TOKEN
+
+### 6. Get Notes with Pagination
+GET http://localhost:5000/api/v1/notes?page=1&limit=5
+Authorization: Bearer YOUR_TOKEN
+
+### 7. Get Notes for Specific Contact
+GET http://localhost:5000/api/v1/notes?contactId=CONTACT_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 8. Get Notes for Specific Company
+GET http://localhost:5000/api/v1/notes?companyId=COMPANY_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 9. Get Notes for Specific Deal
+GET http://localhost:5000/api/v1/notes?dealId=DEAL_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 10. Get Note by ID
+GET http://localhost:5000/api/v1/notes/NOTE_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 11. Update Note
+PUT http://localhost:5000/api/v1/notes/NOTE_ID_HERE
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "Updated: Deal is now in final negotiation stage. Closing expected this Friday."
+}
+
+### 12. Get Note Statistics
+GET http://localhost:5000/api/v1/notes/stats
+Authorization: Bearer YOUR_TOKEN
+
+### 13. Delete Note
+DELETE http://localhost:5000/api/v1/notes/NOTE_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+########################################
+# ACTIVITY FEED OPERATIONS
+########################################
+
+### 14. Get All Activities
+GET http://localhost:5000/api/v1/activities
+Authorization: Bearer YOUR_TOKEN
+
+### 15. Get Activities with Pagination
+GET http://localhost:5000/api/v1/activities?page=1&limit=20
+Authorization: Bearer YOUR_TOKEN
+
+### 16. Get Recent Activities
+GET http://localhost:5000/api/v1/activities/recent?limit=10
+Authorization: Bearer YOUR_TOKEN
+
+### 17. Get Activities by Entity Type
+GET http://localhost:5000/api/v1/activities?entityType=deal
+Authorization: Bearer YOUR_TOKEN
+
+### 18. Get Activities by Action
+GET http://localhost:5000/api/v1/activities?action=created
+Authorization: Bearer YOUR_TOKEN
+
+### 19. Get Activities for Specific Contact
+GET http://localhost:5000/api/v1/activities?contactId=CONTACT_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 20. Get Activities for Specific Company
+GET http://localhost:5000/api/v1/activities?companyId=COMPANY_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 21. Get Activities for Specific Deal
+GET http://localhost:5000/api/v1/activities?dealId=DEAL_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 22. Get Activities for Specific Task
+GET http://localhost:5000/api/v1/activities?taskId=TASK_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 23. Get Activities by Date Range
+GET http://localhost:5000/api/v1/activities?startDate=2026-02-01T00:00:00Z&endDate=2026-02-06T23:59:59Z
+Authorization: Bearer YOUR_TOKEN
+
+### 24. Get Activity Timeline for Contact
+GET http://localhost:5000/api/v1/activities/timeline/contact/CONTACT_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 25. Get Activity Timeline for Deal
+GET http://localhost:5000/api/v1/activities/timeline/deal/DEAL_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 26. Get Activity by ID
+GET http://localhost:5000/api/v1/activities/ACTIVITY_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 27. Get Activity Statistics
+GET http://localhost:5000/api/v1/activities/stats
+Authorization: Bearer YOUR_TOKEN
+
+########################################
+# INTEGRATED WORKFLOW TESTS
+########################################
+
+### 28a. Complete Note Workflow - Create a contact note
+POST http://localhost:5000/api/v1/notes
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "Initial contact made. Very interested in our product.",
+  "contactId": "CONTACT_ID_HERE"
+}
+
+### 28b. View the activity log (should show note_created)
+GET http://localhost:5000/api/v1/activities/timeline/contact/CONTACT_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+### 28c. Update the note
+PUT http://localhost:5000/api/v1/notes/NOTE_ID_FROM_ABOVE
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "Follow-up scheduled for next week. Very positive conversation."
+}
+
+### 28d. View updated activity log (should show note_updated)
+GET http://localhost:5000/api/v1/activities/timeline/contact/CONTACT_ID_HERE
+Authorization: Bearer YOUR_TOKEN
+
+########################################
+# ERROR HANDLING TESTS
+########################################
+
+### 29. Test - Create Note Without Entity (should fail)
+POST http://localhost:5000/api/v1/notes
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+  "content": "This should fail - no entity specified"
+}
+
+### 30. Test - Get Non-existent Note
+GET http://localhost:5000/api/v1/notes/00000000-0000-0000-0000-000000000000
+Authorization: Bearer YOUR_TOKEN
+
+### 31. Test - Get Non-existent Activity
+GET http://localhost:5000/api/v1/activities/00000000-0000-0000-0000-000000000000
+Authorization: Bearer YOUR_TOKEN
+
+### 32. Test - Update Note Without Content
+PUT http://localhost:5000/api/v1/notes/NOTE_ID_HERE
+Content-Type: application/json
+Authorization: Bearer YOUR_TOKEN
+
+{
+}
+
+########################################
+# END OF TESTS
+########################################
