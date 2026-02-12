@@ -1,0 +1,211 @@
+// Prisma schema for CRM system
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  password          String
+  firstName         String
+  lastName          String
+  role              String   @default("user")
+  isActive          Boolean  @default(true)
+  lastLogin         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  contacts          Contact[]       @relation("UserContacts")
+  companies         Company[]       @relation("UserCompanies")
+  deals             Deal[]          @relation("UserDeals")
+  tasks             Task[]          @relation("UserTasks")
+  notes             Note[]          @relation("UserNotes")
+  activities        Activity[]      @relation("UserActivities")
+  createdTemplates  EmailTemplate[] @relation("CreatedTemplates")
+
+  @@map("users")
+}
+
+// Contact model
+model Contact {
+  id            String   @id @default(uuid())
+  firstName     String
+  lastName      String
+  email         String   @unique
+  phone         String?
+  jobTitle      String?
+  status        String   @default("active")
+  source        String?
+  company       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Foreign keys
+  companyId     String?
+  assignedToId  String?
+
+  // Relations
+  companyRel    Company?   @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  assignedTo    User?      @relation("UserContacts", fields: [assignedToId], references: [id], onDelete: SetNull)
+  deals         Deal[]     @relation("ContactDeals")
+  tasks         Task[]     @relation("ContactTasks")
+  notes         Note[]     @relation("ContactNotes")
+  activities    Activity[] @relation("ContactActivities")
+
+  @@map("contacts")
+}
+
+// Company model
+model Company {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  industry      String?
+  website       String?
+  status        String   @default("active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Foreign keys
+  assignedToId  String?
+
+  // Relations
+  assignedTo    User?      @relation("UserCompanies", fields: [assignedToId], references: [id], onDelete: SetNull)
+  contacts      Contact[]
+  deals         Deal[]     @relation("CompanyDeals")
+  tasks         Task[]     @relation("CompanyTasks")
+  notes         Note[]     @relation("CompanyNotes")
+  activities    Activity[] @relation("CompanyActivities")
+
+  @@map("companies")
+}
+
+// Deal model
+model Deal {
+  id                String    @id @default(uuid())
+  title             String
+  description       String?
+  value             Float     @default(0)
+  stage             String    @default("qualification")
+  probability       Int       @default(0)
+  expectedCloseDate DateTime?
+  actualCloseDate   DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Foreign keys
+  contactId         String?
+  companyId         String?
+  assignedToId      String?
+
+  // Relations
+  contact           Contact?   @relation("ContactDeals", fields: [contactId], references: [id], onDelete: SetNull)
+  company           Company?   @relation("CompanyDeals", fields: [companyId], references: [id], onDelete: SetNull)
+  assignedTo        User?      @relation("UserDeals", fields: [assignedToId], references: [id], onDelete: SetNull)
+  tasks             Task[]     @relation("DealTasks")
+  notes             Note[]     @relation("DealNotes")
+  activities        Activity[] @relation("DealActivities")
+
+  @@map("deals")
+}
+
+// Task model
+model Task {
+  id            String    @id @default(uuid())
+  title         String
+  description   String?
+  status        String    @default("pending")
+  priority      String    @default("medium")
+  dueDate       DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Foreign keys
+  contactId     String?
+  companyId     String?
+  dealId        String?
+  assignedToId  String?
+
+  // Relations
+  contact       Contact?   @relation("ContactTasks", fields: [contactId], references: [id], onDelete: SetNull)
+  company       Company?   @relation("CompanyTasks", fields: [companyId], references: [id], onDelete: SetNull)
+  deal          Deal?      @relation("DealTasks", fields: [dealId], references: [id], onDelete: SetNull)
+  assignedTo    User?      @relation("UserTasks", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@map("tasks")
+}
+
+// Note model
+model Note {
+  id            String   @id @default(uuid())
+  content       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Foreign keys
+  contactId     String?
+  companyId     String?
+  dealId        String?
+  createdById   String
+
+  // Relations
+  contact       Contact?  @relation("ContactNotes", fields: [contactId], references: [id], onDelete: SetNull)
+  company       Company?  @relation("CompanyNotes", fields: [companyId], references: [id], onDelete: SetNull)
+  deal          Deal?     @relation("DealNotes", fields: [dealId], references: [id], onDelete: SetNull)
+  createdBy     User      @relation("UserNotes", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@map("notes")
+}
+
+// Activity model
+model Activity {
+  id            String   @id @default(uuid())
+  action        String
+  entityType    String
+  entityId      String
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  // Foreign keys
+  userId        String
+  contactId     String?
+  companyId     String?
+  dealId        String?
+
+  // Relations
+  user          User     @relation("UserActivities", fields: [userId], references: [id], onDelete: Cascade)
+  contact       Contact? @relation("ContactActivities", fields: [contactId], references: [id], onDelete: SetNull)
+  company       Company? @relation("CompanyActivities", fields: [companyId], references: [id], onDelete: SetNull)
+  deal          Deal?    @relation("DealActivities", fields: [dealId], references: [id], onDelete: SetNull)
+
+  @@map("activities")
+}
+
+// Email Template model
+model EmailTemplate {
+  id            String   @id @default(uuid())
+  name          String
+  subject       String
+  body          String
+  category      String   @default("general")
+  isActive      Boolean  @default(true)
+  variables     Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Foreign keys
+  createdById   String
+
+  // Relations
+  createdBy     User     @relation("CreatedTemplates", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@map("email_templates")
+}
